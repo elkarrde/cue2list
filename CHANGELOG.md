@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.2] - 2026-12-23
 
 ### Fixed
 - No longer crashes when neither the disc nor a track has a PERFORMER; the
@@ -35,6 +35,6 @@ First public release, [published to PyPI](https://pypi.org/project/cue2list/).
 - `curl` single-file and `pipx`/`pip` installation paths.
 - MPL-2.0 license.
 
-[Unreleased]: https://codeberg.org/elkarrde/Cue2List/compare/v1.0.1...HEAD
+[1.0.2]: https://codeberg.org/elkarrde/Cue2List/compare/v1.0.1...v1.0.2
 [1.0.1]: https://codeberg.org/elkarrde/Cue2List/compare/v1.0.0...v1.0.1
 [1.0.0]: https://codeberg.org/elkarrde/Cue2List/releases/tag/v1.0.0
