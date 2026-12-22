@@ -12,10 +12,10 @@ __version__ = "1.0.1"
 
 
 class Track:
-    _RE_TRACK = re.compile(r'^\s*TRACK\s+(\d+)\s+AUDIO$')
-    _RE_TITLE = re.compile(r'^\s*TITLE\s+"(.*?)"$')
-    _RE_PERFORMER = re.compile(r'^\s*PERFORMER\s+"(.*?)"$')
-    _RE_INDEX = re.compile(r'^\s*INDEX\s+\d+\s+(.+)$')
+    _RE_TRACK = re.compile(r'^\s*TRACK\s+(\d+)\s+AUDIO\s*$')
+    _RE_TITLE = re.compile(r'^\s*TITLE\s+"(.*?)"\s*$')
+    _RE_PERFORMER = re.compile(r'^\s*PERFORMER\s+"(.*?)"\s*$')
+    _RE_INDEX = re.compile(r'^\s*INDEX\s+\d+\s+(.+?)\s*$')
 
     def __init__(self, track_num: Optional[str] = None, title: Optional[str] = None,
                  performer: Optional[str] = None, index: Optional[str] = None):
@@ -55,9 +55,9 @@ class Track:
 
 
 class Cuesheet:
-    _RE_PERFORMER = re.compile(r'^PERFORMER\s+"(.*?)"$')
-    _RE_TITLE = re.compile(r'^TITLE\s+"(.*?)"$')
-    _RE_FILE = re.compile(r'^FILE\s+".*?"\s+\w+$')
+    _RE_PERFORMER = re.compile(r'^PERFORMER\s+"(.*?)"\s*$')
+    _RE_TITLE = re.compile(r'^TITLE\s+"(.*?)"\s*$')
+    _RE_FILE = re.compile(r'^FILE\s+".*?"\s+\w+\s*$')
 
     def __init__(self, title: Optional[str] = None, performer: Optional[str] = None):
         self.title = title
@@ -103,7 +103,8 @@ class Cuesheet:
 def parse_cue_file(file_path: str) -> Tuple[Optional[Cuesheet], Optional[str]]:
     """Parse a CUE file and return a Cuesheet, or an error string on failure."""
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        # utf-8-sig also reads plain UTF-8, and drops a leading BOM if there is one.
+        with open(file_path, 'r', encoding='utf-8-sig') as f:
             lines = f.readlines()
     except Exception as e:
         return None, "Error reading file: " + str(e)
@@ -137,6 +138,17 @@ def parse_cue_file(file_path: str) -> Tuple[Optional[Cuesheet], Optional[str]]:
     return sheet, None
 
 
+def format_track(track: Track, sheet: Cuesheet, include_length: bool) -> str:
+    """Render one track line; the performer is left out when none is known."""
+    line = str(track.track_num) + ". " + track.title
+    performer = track.performer or sheet.performer
+    if performer:
+        line += " - " + performer
+    if include_length:
+        line += " (" + track.index + ")"
+    return line
+
+
 def format_output(sheet: Cuesheet, output_format: str, include_length: bool) -> str:
     if sheet.performer and sheet.title:
         sheet_title = sheet.performer + ": " + sheet.title
@@ -148,19 +160,11 @@ def format_output(sheet: Cuesheet, output_format: str, include_length: bool) -> 
     if output_format == "md":
         output = "# " + sheet_title + "\n\n"
         for track in sheet.tracks:
-            performer = track.performer or sheet.performer
-            track_line = str(track.track_num) + ". " + track.title + " - " + performer
-            if include_length:
-                track_line += " (" + track.index + ")"
-            output += track_line + "\n"
+            output += format_track(track, sheet, include_length) + "\n"
     elif output_format == "txt":
         output = sheet_title + "\n\n"
         for track in sheet.tracks:
-            performer = track.performer or sheet.performer
-            track_line = str(track.track_num) + ". " + track.title + " - " + performer
-            if include_length:
-                track_line += " (" + track.index + ")"
-            output += track_line + "\n"
+            output += format_track(track, sheet, include_length) + "\n"
     else:
         return "Unsupported output format."
 
@@ -190,6 +194,9 @@ def main():
 
     output = format_output(sheet, output_format, include_length)
     output_file = os.path.splitext(cue_file)[0] + (".md" if output_format == "md" else ".txt")
+    if os.path.exists(output_file) and os.path.samefile(cue_file, output_file):
+        print("Error: output would overwrite the input file: " + cue_file)
+        sys.exit(1)
     try:
         with open(output_file, 'w', encoding='utf-8') as f:
             f.write(output)

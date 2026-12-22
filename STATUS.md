@@ -7,7 +7,7 @@
 | Phase | released |
 | Version | v1.0.1 (v1.0.0 and v1.0.1 tagged and pushed to Codeberg) |
 | Build | n/a (Python script) — `dist/` holds a 1.0.1 sdist + wheel |
-| Tests | none |
+| Tests | `python3 -m unittest` (`test_cue2lst.py`) |
 | Deployed | live at <https://iso3200.net/cue2list/> |
 | Blocker | none |
 

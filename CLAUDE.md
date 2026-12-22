@@ -18,13 +18,15 @@ Output is written to a file with the same base name as the input but with the ne
 
 Example CUE files are in `examples/`.
 
+Tests (stdlib `unittest`, in `test_cue2lst.py`): `python3 -m unittest`
+
 ## Architecture
 
 All logic lives in `cue2lst.py`. The flow is:
 
 1. `parse_cue_file()` — reads the `.cue` file line-by-line. It first feeds lines into a `Cuesheet` until `header_complete()` is true (either PERFORMER+TITLE found, or a FILE directive is seen), then feeds remaining lines into a `Track` instance, flushing completed tracks into the sheet via `add_track()`. The `Track` instance is replaced with a fresh one after each flush so extra lines between `INDEX` and the next `TRACK` directive don't cause duplicates.
-2. `format_output()` — renders the `Cuesheet` (and its `Track` list) into a string. Per-track PERFORMER falls back to disc-level PERFORMER when absent.
-3. `main()` — CLI argument parsing, writes the output file. Exits with code 1 on any error (bad args, parse failure, write failure).
+2. `format_output()` — renders the `Cuesheet` (and its `Track` list) into a string. Per-track PERFORMER falls back to disc-level PERFORMER when absent; if both are absent, the performer is left out. Track lines are built by `format_track()`.
+3. `main()` — CLI argument parsing, writes the output file. Exits with code 1 on any error (bad args, parse failure, output that would overwrite the input, write failure).
 
 **Regex patterns** are compiled once as class-level `_RE_*` constants on both `Track` and `Cuesheet`, not on every `parseline()` call.
 
