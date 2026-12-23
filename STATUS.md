@@ -5,7 +5,7 @@
 | Field | Value |
 |:--|:--|
 | Phase | released |
-| Version | v1.0.2 (tagged; PyPI upload pending, PyPI has v1.0.1) |
+| Version | v1.0.2 (tagged, on Codeberg, GitHub and PyPI) |
 | Build | n/a (Python script) — `dist/` holds 1.0.1 and 1.0.2 sdists + wheels |
 | Tests | `python3 -m unittest` (`test_cue2lst.py`) |
 | Deployed | live at <https://iso3200.net/cue2list/> |
@@ -23,5 +23,5 @@ There is no Codeberg *release object* attached to either tag — nothing is owed
 since a pure script has no binary to attach, but create one if the tags should
 have a download page.
 
-Version 1.0.2 (bug fixes and unit tests, see `CHANGELOG.md`) was tagged and built
-2026-12-23; it still needs a PyPI upload.
+Version 1.0.2 (bug fixes and unit tests, see `CHANGELOG.md`) was tagged, built
+and uploaded to PyPI 2026-12-23.
